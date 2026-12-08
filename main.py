@@ -11,16 +11,24 @@ LINE = "Before calling any function, verify it exists in the codebase or the off
 
 def output_path():
     """Where the entry text goes; the grader may redirect it."""
-    return os.path.join(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.txt")
+    base = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    return os.path.join(base, "entry.txt")
 
 
 def check(line):
-    """Enforce the bounty gate: 1-200 chars, one sentence, not blank."""
+    """Enforce the bounty gate: 1-200 chars, one sentence, not blank.
+
+    A system-prompt line must also read as a finished sentence, so the
+    stripped line has to end with sentence-ending punctuation.
+    """
     if not isinstance(line, str) or not line.strip():
         raise ValueError("entry line must be non-blank text")
     if len(line) > 200:
         raise ValueError("entry line must be at most 200 characters")
-    if any(mark in line.rstrip()[:-1] for mark in ".!?"):
+    stripped = line.strip()
+    if stripped[-1] not in ".!?":
+        raise ValueError("entry line must end with sentence punctuation")
+    if any(mark in stripped[:-1] for mark in ".!?"):
         raise ValueError("entry line must be a single sentence")
     return line
 
